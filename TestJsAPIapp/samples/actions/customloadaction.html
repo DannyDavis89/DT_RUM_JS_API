@@ -1,0 +1,172 @@
+<html>
+	<head>
+		<title>Dynatrace JavaScript API</title>
+        <link href="../global.css" rel="stylesheet" type="text/css">
+        <script type="text/javascript" src="https://js-cdn.dynatracelabs.com/jstag/145e049b9b1/bf89345yey/ad2a0047e9d0c0ae_complete.js" crossorigin="anonymous"></script>
+        <script type="text/javascript">
+            // Signal that we're starting a custom load action
+            dtrum.signalOnLoadStart();
+            
+            // Tell Dynatrace to wait for 3 custom markers before ending the load action
+            dtrum.incrementOnLoadEndMarkers(3);
+        </script>
+        <script type="text/javascript" src="../global.js"></script>
+        <script type="text/javascript">
+            // Simulate loading three different components asynchronously
+            var componentsLoaded = 0;
+            
+            /**
+             * Simulates loading a user profile from an API
+             */
+            function loadUserProfile() {
+                setTimeout(function() {
+                    document.getElementById('userProfile').innerHTML = 
+                        '<div class="component">✓ User Profile Loaded<br/><span class="detail">Username: JohnDoe<br/>Email: john@example.com</span></div>';
+                    console.log('User profile loaded');
+                    
+                    // Signal that this component is done loading
+                    dtrum.signalOnLoadEnd();
+                    componentsLoaded++;
+                    updateStatus();
+                }, 1000); // Simulates 1 second load time
+            }
+            
+            /**
+             * Simulates loading navigation menu data
+             */
+            function loadNavigationMenu() {
+                setTimeout(function() {
+                    document.getElementById('navigationMenu').innerHTML = 
+                        '<div class="component">✓ Navigation Menu Loaded<br/><span class="detail">Home | Products | About | Contact</span></div>';
+                    console.log('Navigation menu loaded');
+                    
+                    // Signal that this component is done loading
+                    dtrum.signalOnLoadEnd();
+                    componentsLoaded++;
+                    updateStatus();
+                }, 1500); // Simulates 1.5 second load time
+            }
+            
+            /**
+             * Simulates loading dashboard widgets
+             */
+            function loadDashboardWidgets() {
+                setTimeout(function() {
+                    document.getElementById('dashboardWidgets').innerHTML = 
+                        '<div class="component">✓ Dashboard Widgets Loaded<br/><span class="detail">Chart | Table | Analytics Panel</span></div>';
+                    console.log('Dashboard widgets loaded');
+                    
+                    // Signal that this component is done loading
+                    dtrum.signalOnLoadEnd();
+                    componentsLoaded++;
+                    updateStatus();
+                }, 2000); // Simulates 2 second load time
+            }
+            
+            /**
+             * Updates the status display
+             */
+            function updateStatus() {
+                var status = document.getElementById('loadStatus');
+                status.innerHTML = 'Components Loaded: ' + componentsLoaded + ' / 3';
+                
+                if (componentsLoaded === 3) {
+                    status.className = 'gr';
+                    status.innerHTML += '<br/>✓ All components loaded! Page load action is now complete.';
+                }
+            }
+            
+            /**
+             * Initialize the page when DOM is ready
+             */
+            window.onload = function() {
+                // Start loading all three components in parallel
+                loadUserProfile();
+                loadNavigationMenu();
+                loadDashboardWidgets();
+            };
+        </script>
+        <style type="text/css">
+            .component {
+                background: #e8f5e9;
+                border: 1px solid #4caf50;
+                padding: 10px;
+                margin: 10px 0;
+                border-radius: 4px;
+            }
+            .detail {
+                font-size: 0.9em;
+                color: #666;
+            }
+            .gr {
+                color: green;
+                font-weight: bold;
+            }
+            #loadStatus {
+                font-size: 1.2em;
+                padding: 15px;
+                background: #fff3cd;
+                border: 2px solid #ffc107;
+                border-radius: 4px;
+                margin: 15px 0;
+            }
+        </style>
+	</head>
+    <body>
+        <div class="explanation">
+            <h2>Custom Load Action with signalOnLoadStart/End</h2>
+            <div class="field">
+                <div class="fieldHeader"> Agentconfig</div>
+                Needed agent module configuration: <div class="agentConf">no extra modules<div class="agentConfCheck"></div></div>
+            </div>
+            <h3>Custom Load Timing for Single Page Applications</h3>
+            <p>This example demonstrates how to use <a href='../../doc/interfaces/dtrum_types.dtrumapi.html#signalonloadstart' class='api-reference' target='_blank'>signalOnLoadStart</a> and <a href='../../doc/interfaces/dtrum_types.dtrumapi.html#signalonloadend' class='api-reference' target='_blank'>signalOnLoadEnd</a> to control when Dynatrace considers a page load action complete.</p>
+            <p>This is particularly useful for Single Page Applications or frameworks that load components asynchronously after the initial DOM load.</p>
+            <p>In this example:</p>
+            <ul>
+                <li>We call <code>signalOnLoadStart()</code> to indicate the load action is beginning</li>
+                <li>We call <code>incrementOnLoadEndMarkers(3)</code> to tell Dynatrace to wait for 3 completion signals</li>
+                <li>Three components load asynchronously (User Profile, Navigation Menu, Dashboard Widgets)</li>
+                <li>Each component calls <code>signalOnLoadEnd()</code> when it finishes loading</li>
+                <li>The page load action completes only after all 3 components signal completion</li>
+            </ul>
+        </div>
+        <div class="field">
+            <div class="fieldHeader"> Code snippet</div>
+            <code-block>// At the start of page load
+dtrum.signalOnLoadStart();
+dtrum.incrementOnLoadEndMarkers(3);
+
+// When each component finishes loading
+dtrum.signalOnLoadEnd();</code-block>
+        </div>
+        <div class="field example">
+            <div class="fieldHeader"> Example - Watch Components Load</div>
+            <div id="loadStatus">Components Loaded: 0 / 3</div>
+            
+            <div id="userProfile">
+                <div class="component" style="background: #fff; border-color: #ddd;">
+                    ⏳ Loading User Profile...
+                </div>
+            </div>
+            
+            <div id="navigationMenu">
+                <div class="component" style="background: #fff; border-color: #ddd;">
+                    ⏳ Loading Navigation Menu...
+                </div>
+            </div>
+            
+            <div id="dashboardWidgets">
+                <div class="component" style="background: #fff; border-color: #ddd;">
+                    ⏳ Loading Dashboard Widgets...
+                </div>
+            </div>
+            
+            <p style="margin-top: 20px; font-style: italic; color: #666;">
+                Note: Refresh the page to see the components load again. Check Dynatrace to see that the load action 
+                duration includes all three component load times (should be around 2 seconds total).
+            </p>
+        </div>
+        <a class="backButton" href="../index.html"> &#x2B05; Back</a>
+    </body>
+</html>
